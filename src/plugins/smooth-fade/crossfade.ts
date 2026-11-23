@@ -52,12 +52,26 @@ const queueItemIds = (item: QueueItem | undefined): string[] => [
   ),
 ];
 
-const readQueue = () =>
-  document
-    .querySelector<HTMLElement & { getState: () => GetState }>(
-      'ytmusic-player-bar',
-    )
-    ?.getState().queue;
+/**
+ * Elements exposing YTM's store, newest layout first. The November 2026
+ * player-bar redesign removed ytmusic-player-bar (and its getState).
+ */
+const storeHosts = [
+  'ytmusic-app',
+  'ytmusic-player-queue',
+  'ytmusic-player-bar',
+];
+
+const readQueue = () => {
+  for (const selector of storeHosts) {
+    const host = document.querySelector<
+      HTMLElement & { getState?: () => GetState }
+    >(selector);
+    const queue = host?.getState?.()?.queue;
+    if (queue) return queue;
+  }
+  return undefined;
+};
 
 /**
  * Real crossfade with a second, hidden player (see main.ts): it starts the
