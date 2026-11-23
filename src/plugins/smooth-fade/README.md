@@ -28,7 +28,7 @@ Don't combine with the official Crossfade plugin. Equalizer is untested
 
 ## Build and install over an existing 3.12.0 install (Windows)
 
-`pnpm dist:win` builds an nsis-web stub that downloads the *official* package,
+`pnpm dist:win` builds an nsis-web stub that downloads the _official_ package,
 so build an unpacked app and swap its files in instead:
 
 ```bash
