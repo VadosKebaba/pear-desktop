@@ -34,13 +34,23 @@ let crossfader: Crossfader | null = null;
 const ensureAudioGraph = (playerApi: MusicPlayer) => {
   setTimeout(() => {
     if (fader.hasAudioGraph() || fader.api !== playerApi) return;
-    if (playerApi.getPlayerState() !== PLAYER_PLAYING) return;
+    const videoDetails = playerApi.getPlayerResponse()?.videoDetails;
+    if (!videoDetails || playerApi.getPlayerState() !== PLAYER_PLAYING) return;
     playerApi.loadVideoById(
-      playerApi.getPlayerResponse().videoDetails.videoId,
+      videoDetails.videoId,
       playerApi.getCurrentTime(),
       playerApi.getUserPlaybackQualityPreference(),
     );
   }, 2000);
+};
+
+const defaultConfig: SmoothFadePluginConfig = {
+  enabled: false,
+  mode: 'crossfade',
+  crossfadeMs: 8000,
+  fadeOutMs: 4000,
+  fadeInMs: 2000,
+  curve: 'equal-power',
 };
 
 export default createPlugin({
@@ -48,14 +58,7 @@ export default createPlugin({
   description: () => t('plugins.smooth-fade.description'),
   restartNeeded: false,
   addedVersion: '3.12.x',
-  config: {
-    enabled: false,
-    mode: 'crossfade',
-    crossfadeMs: 8000,
-    fadeOutMs: 4000,
-    fadeInMs: 2000,
-    curve: 'equal-power',
-  } as SmoothFadePluginConfig,
+  config: defaultConfig,
   menu: async ({
     getConfig,
     setConfig,

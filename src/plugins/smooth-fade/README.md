@@ -1,6 +1,6 @@
 # Smooth Fade
 
-Real crossfade for Pear Desktop 3.12.0, where the official Crossfade plugin
+Real crossfade for Pear Desktop 3.12.x, where the official Crossfade plugin
 can no longer get a second audio stream (pear-devs/pear-desktop#4775).
 
 ## How it works
@@ -26,10 +26,10 @@ Menu: Mode, Crossfade length, Fade out, Fade in, Fade curve.
 Don't combine with the official Crossfade plugin. Equalizer is untested
 (pear-devs/pear-desktop#4776).
 
-## Build and install over an existing 3.12.0 install (Windows)
+## Build and install over an existing install (Windows)
 
 `pnpm dist:win` builds an nsis-web stub that downloads the _official_ package,
-so build an unpacked app and swap its files in instead:
+so build an unpacked app and copy it over the installed one instead:
 
 ```bash
 pnpm install
@@ -37,14 +37,20 @@ pnpm build
 pnpm electron-builder --win dir --x64 -p never
 ```
 
-With YouTube Music closed, back up and replace these files in
-`%LOCALAPPDATA%\Programs\youtube-music` with the ones from
-`pack\win-unpacked`:
+With YouTube Music closed, back up `%LOCALAPPDATA%\Programs\youtube-music`,
+then mirror `pack\win-unpacked` into it, keeping the uninstaller:
 
-- `YouTube Music.exe` (it embeds the app.asar integrity hash)
-- `resources\app.asar`
-- `resources\app.asar.unpacked\`
+```bat
+robocopy pack\win-unpacked "%LOCALAPPDATA%\Programs\youtube-music" /MIR /XF "Uninstall YouTube Music.exe"
+```
+
+Copy the whole folder, not just `resources\app.asar`: a new Pear release can
+bring a new Electron (3.12.0 → 3.12.1 went from Electron 42 to 45), and the
+exe embeds the asar's integrity hash.
+
+pnpm 12's Windows shim can be broken after `npm i -g pnpm`; if `pnpm -v`
+fails, run `node <npm prefix>\node_modules\pnpm\bin\pnpm.mjs` instead.
 
 Set `options.autoUpdates` to `false` in `%APPDATA%\YouTube Music\config.json`
-so an official update doesn't overwrite the build. To roll back, copy the
-backed-up files back.
+so an official update doesn't overwrite the build. To roll back, restore the
+backed-up folder.
